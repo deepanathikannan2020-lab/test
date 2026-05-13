@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Invoice {{ bill.bill_no }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f5f5f5;
+      display: flex; justify-content: center;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+    }
+    .invoice {
+      background: #fff;
+      width: 100%; max-width: 680px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 40px rgba(0,0,0,.12);
+    }
+    /* Header */
+    .inv-header {
+      background: linear-gradient(135deg, #1a6b3c 0%, #2d9e5f 100%);
+      color: #fff;
+      padding: 2rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .shop-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .shop-tagline { font-size: .85rem; opacity: .8; margin-top: .2rem; }
+    .shop-contact { font-size: .85rem; opacity: .85; margin-top: .5rem; line-height: 1.6; }
+    .bill-info { text-align: right; }
+    .bill-no-label { font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; opacity: .7; }
+    .bill-no-val { font-size: 1.1rem; font-weight: 600; margin-top: .2rem; }
+    .bill-date { font-size: .85rem; opacity: .8; margin-top: .4rem; }
+    /* Customer */
+    .inv-customer {
+      background: #f8fffe;
+      border-bottom: 1px solid #e8f5ee;
+      padding: 1rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .9rem;
+    }
+    .cust-label { color: #888; font-size: .78rem; text-transform: uppercase; letter-spacing: .5px; }
+    .cust-name  { font-weight: 600; color: #1a3c2a; margin-top: .2rem; }
+    /* Items */
+    .inv-items { padding: 1.5rem 2.5rem; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: #888;
+      border-bottom: 2px solid #e0efe7;
+      padding: .6rem .4rem;
+    }
+    thead th:last-child, tbody td:last-child { text-align: right; }
+    tbody td {
+      padding: .75rem .4rem;
+      font-size: .9rem;
+      border-bottom: 1px solid #f0f0f0;
+      color: #333;
+    }
+    .item-num { color: #aaa; font-size: .8rem; }
+    .item-name { font-weight: 500; }
+    .item-total { font-weight: 600; }
+    /* Summary */
+    .inv-summary {
+      padding: .5rem 2.5rem 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .summary-box { width: 240px; }
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      padding: .4rem 0;
+      font-size: .9rem;
+      color: #555;
+    }
+    .sum-divider { border-top: 2px solid #1a6b3c; margin: .5rem 0; }
+    .sum-row.grand { font-size: 1.1rem; font-weight: 700; color: #1a6b3c; }
+    /* Footer */
+    .inv-footer {
+      background: #1a6b3c;
+      color: rgba(255,255,255,.9);
+      text-align: center;
+      padding: 1.25rem;
+      font-size: .9rem;
+    }
+    .thank-you {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: #fff;
+      margin-bottom: .3rem;
+    }
+    /* Print actions */
+    .print-actions {
+      display: flex;
+      gap: .75rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .btn-print {
+      background: #1a6b3c;
+      color: #fff;
+      border: none;
+      padding: .6rem 1.5rem;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-back {
+      background: #fff;
+      color: #1a6b3c;
+      border: 2px solid #1a6b3c;
+      padding: .6rem 1.5rem;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .invoice { box-shadow: none; border-radius: 0; }
+      .print-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div style="width:100%;max-width:680px;margin:0 auto">
+  <div class="print-actions">
+    <a href="javascript:history.back()" class="btn-back">← Back</a>
+    <button class="btn-print" onclick="window.print()">🖨 Print Invoice</button>
+  </div>
+
+  <div class="invoice">
+    <!-- Header -->
+    <div class="inv-header">
+      <div>
+        <div class="shop-name">🛒 kannan store</div>
+        <div class="shop-tagline">Your Local Grocery Store</div>
+        <div class="shop-contact">
+          📍 maruthangudi, siravayal-630207 <br/>
+          📞 +91 8072996969 &nbsp;|&nbsp; 📧 kannanstore6969@gmail.com.com
+        </div>
+      </div>
+      <div class="bill-info">
+        <div class="bill-no-label">Invoice</div>
+        <div class="bill-no-val">{{ bill.bill_no }}</div>
+        <div class="bill-date">{{ bill.created_at }}</div>
+      </div>
+    </div>
+
+    <!-- Customer -->
+    <div class="inv-customer">
+      <div>
+        <div class="cust-label">Billed To</div>
+        <div class="cust-name">{{ bill.customer_name }}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="cust-label">Items</div>
+        <div class="cust-name">{{ items|length }}</div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="inv-items">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32px">#</th>
+            <th>Item Description</th>
+            <th style="width:60px;text-align:center">Qty</th>
+            <th style="width:90px;text-align:right">Unit Price</th>
+            <th style="width:90px">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="item-num">{{ loop.index }}</td>
+            <td class="item-name">{{ item.product_name }}</td>
+            <td style="text-align:center">{{ item.qty }}</td>
+            <td style="text-align:right">₹{{ "%.2f"|format(item.price) }}</td>
+            <td class="item-total">₹{{ "%.2f"|format(item.total) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Summary -->
+    <div class="inv-summary">
+      <div class="summary-box">
+        <div class="sum-row">
+          <span>Subtotal</span>
+          <span>₹{{ "%.2f"|format(bill.grand_total) }}</span>
+        </div>
+        <div class="sum-row">
+          <span>Tax (0%)</span>
+          <span>₹0.00</span>
+        </div>
+        <div class="sum-divider"></div>
+        <div class="sum-row grand">
+          <span>Total</span>
+          <span>₹{{ "%.2f"|format(bill.grand_total) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="inv-footer">
+      <div class="thank-you">✨ Thank You — Visit Again! ✨</div>
+      <div>We appreciate your business. See you soon at kannan store!</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

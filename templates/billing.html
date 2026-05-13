@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}New Bill{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">New Bill</h1>
+    <p class="page-sub">Bill No: <strong>{{ bill_no }}</strong></p>
+  </div>
+</div>
+
+<div class="billing-layout">
+  <!-- LEFT: Product selector -->
+  <div class="billing-left">
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title">Select Products</h2>
+      </div>
+
+      <!-- Customer -->
+      <div class="mb-3">
+        <label class="form-label fw-500">Customer Name</label>
+        <input type="text" id="customerName" class="form-control"
+               placeholder="Walk-in Customer" value="Walk-in Customer"/>
+      </div>
+
+      <!-- Search -->
+      <div class="product-search-wrap mb-3">
+        <i class="bi bi-search"></i>
+        <input type="text" id="productSearch" class="form-control"
+               placeholder="Search product by name or category…" oninput="filterProducts()"/>
+      </div>
+
+      <!-- Category tabs -->
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-tab active" onclick="filterCat(this,'')">All</button>
+        {% set cats = products | map(attribute='category') | list | unique %}
+        {% for cat in products | map(attribute='category') | list | unique %}
+          <button class="cat-tab" onclick="filterCat(this,'{{ cat }}')">{{ cat }}</button>
+        {% endfor %}
+      </div>
+
+      <!-- Product grid -->
+      <div class="product-grid" id="productGrid">
+        {% for p in products %}
+        <div class="product-card" data-cat="{{ p.category }}" data-name="{{ p.name|lower }}"
+             onclick="addToCart({{ p.id }},'{{ p.name|e }}',{{ p.price }},{{ p.stock }},'{{ p.unit }}')">
+          <div class="product-card-icon">{{ p.category[0] }}</div>
+          <div class="product-card-info">
+            <div class="product-card-name">{{ p.name }}</div>
+            <div class="product-card-cat">{{ p.category }}</div>
+          </div>
+          <div class="product-card-right">
+            <div class="product-card-price">₹{{ "%.2f"|format(p.price) }}</div>
+            <div class="product-card-stock {% if p.stock < 10 %}low{% endif %}">
+              {{ p.stock }} {{ p.unit }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Cart -->
+  <div class="billing-right">
+    <div class="section-card cart-card sticky-top" style="top:1rem">
+      <div class="section-header">
+        <h2 class="section-title">Current Bill</h2>
+        <button class="btn-clear-cart" onclick="clearCart()">
+          <i class="bi bi-trash"></i> Clear
+        </button>
+      </div>
+
+      <div id="cartEmpty" class="empty-state">
+        <i class="bi bi-cart"></i>
+        <p>Click a product to add it to the bill</p>
+      </div>
+
+      <div id="cartTable" style="display:none">
+        <div class="table-responsive">
+          <table class="table custom-table cart-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="cartBody"></tbody>
+          </table>
+        </div>
+
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotal">₹0.00</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-row grand">
+            <span>Grand Total</span>
+            <span id="grandTotal">₹0.00</span>
+          </div>
+        </div>
+
+        <button class="btn-generate-bill" onclick="generateBill()">
+          <i class="bi bi-receipt-cutoff"></i> Generate Bill
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Qty Modal -->
+<div class="modal fade" id="qtyModal" tabindex="-1">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content custom-modal">
+      <div class="modal-header">
+        <h6 class="modal-title" id="qtyModalTitle">Set Quantity</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-2">Available stock: <strong id="qtyStock"></strong></p>
+        <input type="number" id="qtyInput" class="form-control form-control-lg text-center"
+               min="1" value="1"/>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary-custom w-100" onclick="confirmQty()">Add to Bill</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/billing.js') }}"></script>
+<script>const BILL_NO = "{{ bill_no }}";</script>
+{% endblock %}

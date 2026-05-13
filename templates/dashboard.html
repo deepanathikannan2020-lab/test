@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">Welcome back, {{ session.username }}! Here's today's overview.</p>
+  </div>
+  <a href="{{ url_for('billing') }}" class="btn-primary-custom">
+    <i class="bi bi-plus-lg"></i> New Bill
+  </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+  <div class="stat-card green">
+    <div class="stat-icon"><i class="bi bi-currency-rupee"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">₹{{ "%.2f"|format(today_sales) }}</div>
+      <div class="stat-label">Today's Sales</div>
+    </div>
+    <div class="stat-bg-icon">₹</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total_bills }}</div>
+      <div class="stat-label">Total Bills</div>
+    </div>
+    <div class="stat-bg-icon"><i class="bi bi-receipt"></i></div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon"><i class="bi bi-boxes"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total_products }}</div>
+      <div class="stat-label">Products</div>
+    </div>
+    <div class="stat-bg-icon"><i class="bi bi-boxes"></i></div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ low_stock }}</div>
+      <div class="stat-label">Low Stock Items</div>
+    </div>
+    <div class="stat-bg-icon"><i class="bi bi-exclamation-triangle"></i></div>
+  </div>
+</div>
+
+<!-- Recent Bills -->
+<div class="section-card">
+  <div class="section-header">
+    <h2 class="section-title">Recent Bills</h2>
+    <a href="{{ url_for('bill_history') }}" class="btn-link">View All <i class="bi bi-arrow-right"></i></a>
+  </div>
+
+  {% if recent_bills %}
+  <div class="table-responsive">
+    <table class="table custom-table">
+      <thead>
+        <tr>
+          <th>Bill No</th>
+          <th>Customer</th>
+          <th>Amount</th>
+          <th>Date & Time</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bill in recent_bills %}
+        <tr>
+          <td><span class="badge-bill">{{ bill.bill_no }}</span></td>
+          <td>{{ bill.customer_name }}</td>
+          <td class="fw-600">₹{{ "%.2f"|format(bill.grand_total) }}</td>
+          <td class="text-muted small">{{ bill.created_at }}</td>
+          <td>
+            <a href="{{ url_for('invoice', bill_id=bill.id) }}" class="btn-action" target="_blank">
+              <i class="bi bi-eye"></i> View
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-receipt"></i>
+    <p>No bills yet. <a href="{{ url_for('billing') }}">Create your first bill →</a></p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+  <a href="{{ url_for('billing') }}" class="quick-card">
+    <i class="bi bi-receipt-cutoff"></i>
+    <span>Create Bill</span>
+  </a>
+  <a href="{{ url_for('products') }}" class="quick-card">
+    <i class="bi bi-plus-circle"></i>
+    <span>Add Product</span>
+  </a>
+  <a href="{{ url_for('bill_history') }}" class="quick-card">
+    <i class="bi bi-clock-history"></i>
+    <span>Bill History</span>
+  </a>
+  <a href="{{ url_for('products') }}?category=" class="quick-card">
+    <i class="bi bi-graph-up"></i>
+    <span>View Stock</span>
+  </a>
+</div>
+{% endblock %}

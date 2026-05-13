@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-left">
+    <div class="login-art">
+      <div class="art-circle c1"></div>
+      <div class="art-circle c2"></div>
+      <div class="art-circle c3"></div>
+      <div class="login-art-text">
+        <h1>kannan store</h1>
+        <p>Smart Billing for Smart Stores</p>
+        <div class="art-icons">
+          <span>🥕</span><span>🧅</span><span>🍎</span><span>🥛</span><span>🌾</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <div class="login-logo">🛒</div>
+      <h2 class="login-title">Welcome Back</h2>
+      <p class="login-sub">Sign in to your billing dashboard</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }} py-2 small">{{ msg }}</div>
+        {% endfor %}{% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group-custom">
+          <label>Username</label>
+          <div class="input-wrap">
+            <i class="bi bi-person"></i>
+            <input type="text" name="username" class="form-control" placeholder="admin" required autofocus/>
+          </div>
+        </div>
+        <div class="form-group-custom">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="bi bi-lock"></i>
+            <input type="password" name="password" class="form-control" placeholder="••••••••" required/>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">
+          Sign In <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="login-hint">
+        <i class="bi bi-info-circle"></i>
+        Default: <strong>admin</strong> / <strong>admin123</strong>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

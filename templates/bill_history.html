@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Bill History{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Bill History</h1>
+    <p class="page-sub">All generated bills ({{ total }} total)</p>
+  </div>
+</div>
+
+<!-- Filter bar -->
+<div class="filter-bar">
+  <form method="GET" class="filter-form">
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" name="q" value="{{ q }}" placeholder="Search bill no / customer…" class="form-control"/>
+    </div>
+    <input type="date" name="date" value="{{ date }}" class="form-control" style="max-width:180px"/>
+    <button type="submit" class="btn-filter">Filter</button>
+    <a href="{{ url_for('bill_history') }}" class="btn-clear">Clear</a>
+  </form>
+</div>
+
+<div class="section-card">
+  <div class="table-responsive">
+    <table class="table custom-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Bill No</th>
+          <th>Customer</th>
+          <th>Amount</th>
+          <th>Date & Time</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bill in bills %}
+        <tr>
+          <td class="text-muted">{{ loop.index + (page-1)*per }}</td>
+          <td><span class="badge-bill">{{ bill.bill_no }}</span></td>
+          <td>{{ bill.customer_name }}</td>
+          <td class="fw-600">₹{{ "%.2f"|format(bill.grand_total) }}</td>
+          <td class="text-muted small">{{ bill.created_at }}</td>
+          <td>
+            <a href="{{ url_for('invoice', bill_id=bill.id) }}" class="btn-action" target="_blank">
+              <i class="bi bi-eye"></i> View
+            </a>
+            <a href="{{ url_for('invoice', bill_id=bill.id) }}" class="btn-action" target="_blank"
+               onclick="setTimeout(()=>window.frames[0]?.print(),800); return false">
+              <i class="bi bi-printer"></i> Print
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-5">
+            <i class="bi bi-receipt" style="font-size:2rem;display:block;margin-bottom:.5rem"></i>
+            No bills found.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if total > per %}
+  <div class="pagination-wrap">
+    <nav>
+      <ul class="pagination custom-pagination mb-0">
+        {% set pages = (total + per - 1) // per %}
+        <li class="page-item {% if page==1 %}disabled{% endif %}">
+          <a class="page-link" href="?page={{ page-1 }}&q={{ q }}&date={{ date }}">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        </li>
+        {% for p in range(1, pages+1) %}
+        <li class="page-item {% if p==page %}active{% endif %}">
+          <a class="page-link" href="?page={{ p }}&q={{ q }}&date={{ date }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+        <li class="page-item {% if page==pages %}disabled{% endif %}">
+          <a class="page-link" href="?page={{ page+1 }}&q={{ q }}&date={{ date }}">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <span class="text-muted small">Showing {{ bills|length }} of {{ total }}</span>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
